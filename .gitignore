@@ -1,0 +1,9 @@
+.venv/
+data/
+models/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+reports/.pip.log
+reports/*.log
+reports/results/*_scores.npy
