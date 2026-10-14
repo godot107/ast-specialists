@@ -20,11 +20,15 @@ in the field).
 
 ## Methods
 
-1. `baseline`: 80 MFCC statistics + logistic regression.
+1. `baseline` / `probe mfcc`: 80 MFCC statistics + logistic regression.
 2. `probe`: frozen AudioSet AST pooled embedding (768) + logistic regression (the general model as-is).
-3. `finetune`: full AST fine-tune, new head, SpecAugment, early stopping on val metric.
+3. `layers`: the same probe on each of the 13 layer embeddings; layer chosen on val.
+4. `curve`: label efficiency, k labelled *groups* per class (k = 1, 2, 5, 10, ...), 5 draws, C chosen on full val.
+5. `anomaly` (MIMII only): normal-only training, Mahalanobis (Ledoit-Wolf) distance; DCASE 2020 Task 2 setting.
+6. `finetune`: full AST fine-tune, new head, SpecAugment, early stopping on val metric (GPU).
+   Planned: partial fine-tune (last blocks / LoRA) and linear-probe-then-fine-tune.
 
-All three are scored by `evaluate.summarize` with the field's metric (grouped bootstrap 90% CI), a confusion
+All are scored by `evaluate.summarize` with the field's metric (grouped bootstrap 90% CI), a confusion
 matrix, and per-class precision / recall / F1 (macro and weighted). Binary and multilabel thresholds are chosen on
 val (max F1), never on test.
 
@@ -35,8 +39,7 @@ source .venv/bin/activate        # own venv: torch 2.14 cu130, transformers 5.19
 pytest -q
 python -m astspec fetch          # MIMII from Zenodo is slow (~0.7 MB/s per file); downloads resume
 python -m astspec prepare
-python -m astspec baseline       # minutes
-python -m astspec probe          # embeddings: ~0.6 s/clip on CPU, cached in data/embeddings
+python -m astspec cpu            # mfcc, probe, layers, curve (+ anomaly for mimii); embeddings ~0.6 s/clip on CPU
 python -m astspec finetune esc50 # needs the GPU (CPU ~50 min/epoch on ESC-50)
 python -m astspec table
 ```
@@ -58,3 +61,7 @@ python -m astspec table
   no bird; they still count (false positives there are real false alarms).
 - **Background jobs:** launch long downloads with the tool's background mode, not `nohup ... &` (the sandbox
   cut network access for detached children).
+- **One CPU job at a time:** logistic-regression sweeps and the AST embedding pass both use every core; run in
+  parallel they slowed each other several-fold. `python -m astspec cpu` runs the steps in order.
+- **Docs:** README results and `blog.md` are filled from `reports/results/*.json`; references are verified
+  (arXiv IDs checked 2026-10-13). Blog images use absolute raw.githubusercontent.com URLs (branch `master`).

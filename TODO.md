@@ -1,12 +1,16 @@
 # TODO
 
-## Running now
-- [ ] Frozen-AST embeddings for esc50, icbhi, birds (CPU, ~0.6 s/clip, `reports/embed.log`), then `python -m astspec probe esc50 icbhi birds`
-- [ ] MIMII pump + valve downloads at 6 dB and -6 dB (Zenodo, ~0.7 MB/s per file; resumable), then `prepare mimii`, `baseline mimii`, `probe mimii`
+## Running now (CPU)
+- [x] ESC-50 frozen probe: 0.932 test accuracy; label curve: 0.90 at 5 sources/class
+- [ ] Frozen-AST embeddings for icbhi, birds (`reports/embed.log`), then queued `python -m astspec cpu esc50 icbhi birds` (`reports/cpu.log`)
+- [ ] MIMII pump + valve at 6 dB and -6 dB (Zenodo ~0.7 MB/s per file; resumable), then `prepare mimii` and `cpu mimii` (includes normal-only anomaly)
+- [ ] Fill README results and blog.md [pending] sections from `reports/results/`
 
-## Blocked on the GPU (NVIDIA driver/library mismatch; needs a reboot or a module reload)
-- [ ] `python -m astspec finetune` for every domain (CPU fallback works but ESC-50 is ~50 min/epoch)
-- [ ] Seeds: 3 per domain for the fine-tune, report the spread
+## When back at the workstation (GPU: NVIDIA driver/library mismatch)
+- [ ] Reboot, or `sudo rmmod nvidia_uvm nvidia_drm nvidia_modeset nvidia && sudo modprobe nvidia`; check `nvidia-smi`
+- [ ] `python -m astspec finetune` for every domain; 3 seeds each, report the spread
+- [ ] Partial fine-tune (last 2-4 blocks; LoRA) and linear-probe-then-fine-tune (Kumar et al. 2022)
+- [ ] Fine-tuned points on the label-efficiency curve (k = 5, 25, all)
 
 ## Analysis
 - [ ] Results table: specialisation gain = fine-tune - probe, per domain, with paired grouped bootstrap

@@ -99,3 +99,23 @@ def test_safetensors_round_trip(tmp_path, monkeypatch):
     for (k, a), (_, b) in zip(m.state_dict().items(), m2.state_dict().items()):
         assert torch.equal(a, b), k
     assert not list(tmp_path.rglob("*.bin")) and not list(tmp_path.rglob("*.pt"))
+
+
+def test_curve_samples_whole_groups_from_train_only():
+    from astspec import curve
+    idx = pd.DataFrame({"split": ["train"] * 8 + ["val"] * 2,
+                        "group": ["a", "a", "b", "b", "c", "c", "d", "d", "e", "e"],
+                        "label": [0, 0, 0, 0, 1, 1, 1, 1, 0, 1]})
+    y = idx.label.to_numpy()
+    rows = curve.sample(idx, y, np.ones(len(idx), bool), 1, "multiclass", np.random.default_rng(0))
+    assert set(idx.split[rows]) == {"train"}
+    assert len(rows) == 4 and idx.group[rows].nunique() == 2           # one whole group per class
+
+
+def test_anomaly_score_grows_away_from_normal_cloud():
+    from astspec import anomaly
+    rng = np.random.default_rng(0)
+    normal = rng.normal(0, 1, (500, 5))
+    probe_pts = np.array([[0, 0, 0, 0, 0], [6, 6, 6, 6, 6]], float)
+    s = anomaly.mahalanobis_scores(normal, probe_pts)
+    assert s[1] > 10 * s[0]
