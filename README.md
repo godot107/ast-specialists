@@ -51,7 +51,11 @@ Test split; macro averages over classes.
 | ESC-50 | MFCC + LR | accuracy 0.440 (0.395-0.489) | 0.426 | 0.440 | 0.418 |
 | ESC-50 | **Frozen AST probe** | **accuracy 0.932 (0.906-0.956)** | 0.943 | 0.932 | 0.931 |
 | Lungs | MFCC + LR | ICBHI score 0.400 (0.336-0.474) | 0.317 | 0.314 | 0.301 |
+| Lungs | **Frozen AST probe** | **ICBHI score 0.558 (0.501-0.610)** | 0.445 | 0.478 | 0.454 |
 | Birds | MFCC + LR | cmAP 0.042 (0.038-0.062); validation 0.308 | 0.070 | 0.084 | 0.020 |
+| Birds | **Frozen AST probe** | **cmAP 0.139 (0.116-0.180)**; validation 0.672 | 0.251 | 0.161 | 0.093 |
+
+MIMII (machine faults) is running on CPU; fine-tunes wait on the GPU.
 
 The full AST fine-tune reported in the AST paper on ESC-50 is 95.6% (5-fold mean) [1]. A frozen model with a
 linear layer gets 93.2% here, so on sounds AudioSet already knows, specialising buys at most a couple of points.
@@ -67,9 +71,17 @@ linear layer gets 93.2% here, so on sounds AudioSet already knows, specialising 
 With five example recordings per class, the frozen general model already beats the classic pipeline trained on
 everything, by about 2x.
 
-**The birds baseline drops sevenfold from validation to soundscapes** (cmAP 0.31 to 0.04). Validating on the same
-kind of recordings you train on would have overstated it by that much. That shift is what the frozen and
-fine-tuned AST still have to face.
+On lung sounds the frozen AST keeps improving with more labelled patients (0.32 with one per class, 0.41 with
+five, 0.56 with all), so labels still matter there. On birds the curve is nearly flat (0.10 to 0.14): the limit is
+the shift from clean calls to field recordings, not the number of labels.
+
+**Validation on the wrong data lies.** The birds baseline drops sevenfold from validation to soundscapes (cmAP 0.31
+to 0.04); the frozen AST drops fivefold (0.67 to 0.14). It is three times better in the field, and still far from
+what validation promised.
+
+**Layer probe:** a linear probe on each of the 13 layers (mean of tokens) improves through the first six blocks and
+then levels off in every domain; lungs did not prefer earlier, more acoustic layers. The val-chosen layer did not beat
+the pooled output on test, so it locates information rather than offering a better feature.
 
 ![ICBHI confusion matrix, MFCC baseline](reports/figures/icbhi_all_mfcc_lr.png)
 

@@ -60,7 +60,19 @@ labels?" to "can we get five good ones?".
 
 ![Label efficiency](https://raw.githubusercontent.com/godot107/ast-specialists/master/reports/figures/esc50_curve.png)
 
-**[pending]** The same curve for lung sounds, birds and machines, where the general model knows less.
+The same curve where the general model knows less tells a different story. On lung sounds the frozen AST still beats
+MFCC at every label budget, but it keeps climbing (ICBHI score 0.32 with one patient per class, 0.41 with five,
+0.56 with all of them): labels still matter, which is the first hint that fine-tuning may pay here. On birds the
+curve is nearly flat (cmAP 0.10 with one recordist per species, 0.14 with all), because the limit is not the number
+of labels but the gap between clean training calls and noisy field recordings (Finding 3).
+
+| Labelled groups per class | ESC-50 (MFCC / AST) | Lungs (MFCC / AST) | Birds (MFCC / AST) |
+|---|---|---|---|
+| 1 | 17% / 80% | 0.27 / 0.32 | 0.03 / 0.10 |
+| 5 | 31% / 90% | 0.32 / 0.41 | 0.03 / 0.10 |
+| all | 44% / 93% | 0.40 / 0.56 | 0.04 / 0.14 |
+
+![Lung label efficiency](https://raw.githubusercontent.com/godot107/ast-specialists/master/reports/figures/icbhi_curve.png)
 
 ## Finding 3: validation on the wrong data lies
 
@@ -69,14 +81,25 @@ soundscapes it would actually be deployed on. A sevenfold overstatement, from no
 same kind of recordings as training. This is dataset shift in its plainest form, and the reason BirdSet tests on
 soundscapes at all [6].
 
-**[pending]** Whether the frozen and fine-tuned AST close that gap. There is a reason to expect fine-tuning might not:
+The frozen AST narrows the gap but does not close it: cmAP **0.67** on held-out recordists, **0.14** on soundscapes.
+That is three times the MFCC baseline in the field and still a fivefold drop from what validation promised. Whether
+fine-tuning helps here is the open question for the GPU runs, and there is a reason to expect it might not:
 Kumar et al. show full fine-tuning can distort pretrained features and do worse out of distribution than a linear
 probe [10].
 
 ## Finding 4: what each layer knows
 
-**[pending]** A linear probe on each of the AST's 13 layers. The final layer is shaped by AudioSet's labels; for
-machine and lung sounds, earlier, more acoustic layers may carry more.
+A linear probe on each of the AST's 13 layers (mean over tokens), with the layer chosen on validation. I expected
+the lung sounds, which AudioSet never labels, to prefer earlier, more acoustic layers. They don't: in all three
+domains validation scores climb through the first six blocks and then level off, and the last layers are as good as
+any (ESC-50 peaks at block 10, lungs and birds at block 12). The general model's late layers are not over-fitted to
+AudioSet's labels in a way a linear probe can see.
+
+The chosen layer also did not beat the model's own pooled output on test (ESC-50 0.90 vs 0.93, lungs 0.58 vs 0.56
+within noise, birds 0.11 vs 0.14). The probe averages every token, which is a different readout from the one the
+model was trained with, so this locates where information lives; it is not a better feature.
+
+![Lung layer probe](https://raw.githubusercontent.com/godot107/ast-specialists/master/reports/figures/icbhi_layers.png)
 
 ## Finding 5: faults without fault labels
 

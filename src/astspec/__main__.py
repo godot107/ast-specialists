@@ -66,7 +66,9 @@ def main():
     elif cmd == "table":
         from . import evaluate
         for p in sorted(config.RESULTS.glob("*.json")):
-            print(evaluate.headline(json.loads(p.read_text())))
+            res = json.loads(p.read_text())
+            if "method" in res:                      # curve/layer files hold sweeps, not one scored model
+                print(evaluate.headline(res))
     else:
         sys.exit(f"unknown command {cmd!r}\n{__doc__}")
 
