@@ -55,7 +55,22 @@ Test split; macro averages over classes.
 | Birds | MFCC + LR | cmAP 0.042 (0.038-0.062); validation 0.308 | 0.070 | 0.084 | 0.020 |
 | Birds | **Frozen AST probe** | **cmAP 0.139 (0.116-0.180)**; validation 0.672 | 0.251 | 0.161 | 0.093 |
 
-MIMII (machine faults) is running on CPU; fine-tunes wait on the GPU.
+**Machines (MIMII), test machine 06, ROC AUC at 6 dB (and -6 dB):**
+
+| Method | Pump | Valve |
+|---|---|---|
+| MFCC + LR | 0.59 (0.51) | **0.69** (0.55) |
+| Frozen AST probe | 0.73 (0.66) | 0.49 (0.43) |
+| MFCC, normal sounds only | 0.73 (0.63) | 0.40 (0.35) |
+| **Frozen AST, normal sounds only** | **0.92** (0.72) | 0.67 (0.64) |
+
+On pumps, the detector trained on normal sounds alone beats the fault classifier on an unseen machine. Valves don't
+transfer for any method, and validation (one machine) did not predict test (another): the valve layer probe went
+0.96 to 0.61. With one machine per split the intervals resample clips (`ci_unit`), so they understate the real
+machine-to-machine uncertainty. Thresholds set on the validation machine flag nearly everything on the test machine;
+each machine would need its own.
+
+Fine-tunes wait on the GPU.
 
 The full AST fine-tune reported in the AST paper on ESC-50 is 95.6% (5-fold mean) [1]. A frozen model with a
 linear layer gets 93.2% here, so on sounds AudioSet already knows, specialising buys at most a couple of points.

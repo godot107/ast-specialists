@@ -3,7 +3,7 @@
 ## Running now (CPU)
 - [x] ESC-50 frozen probe: 0.932 test accuracy; label curve: 0.90 at 5 sources/class
 - [x] Frozen-AST embeddings + CPU stage for icbhi, birds
-- [ ] MIMII pump + valve at 6 dB and -6 dB (Zenodo ~0.7 MB/s per file; resumable), then `prepare mimii` and `cpu mimii` (includes normal-only anomaly)
+- [x] MIMII pump + valve: prepare, probe, layers, curve, normal-only anomaly; blog Finding 5 written
 - [x] README results and blog findings 2-4 filled; findings 5 (MIMII), 6 (GPU) and the decision guide still pending
 
 ## When back at the workstation (GPU: NVIDIA driver/library mismatch)

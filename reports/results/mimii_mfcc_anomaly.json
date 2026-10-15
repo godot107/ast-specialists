@@ -1,0 +1,295 @@
+{
+ "domain": "mimii",
+ "method": "mfcc_anomaly",
+ "metric": "auc",
+ "slices": {
+  "pump": {
+   "threshold": 169.563232421875,
+   "val": {
+    "n": 802,
+    "auc": 0.1198148148148148,
+    "ci90": [
+     0.07332588959657749,
+     0.17014677218163074
+    ],
+    "ci_unit": "clips within one group",
+    "confusion": [
+     [
+      0,
+      702
+     ],
+     [
+      0,
+      100
+     ]
+    ],
+    "per_class": {
+     "normal": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 702.0
+     },
+     "abnormal": {
+      "precision": 0.12468827930174564,
+      "recall": 1.0,
+      "f1-score": 0.22172949002217296,
+      "support": 100.0
+     },
+     "accuracy": 0.12468827930174564,
+     "macro avg": {
+      "precision": 0.06234413965087282,
+      "recall": 0.5,
+      "f1-score": 0.11086474501108648,
+      "support": 802.0
+     },
+     "weighted avg": {
+      "precision": 0.01554716699523013,
+      "recall": 0.12468827930174564,
+      "f1-score": 0.027647068581318327,
+      "support": 802.0
+     }
+    },
+    "pr_auc": 0.1167423601991475
+   },
+   "test": {
+    "n": 1138,
+    "auc": 0.7254523430994018,
+    "ci90": [
+     0.6838943687650568,
+     0.768184208083592
+    ],
+    "ci_unit": "clips within one group",
+    "confusion": [
+     [
+      7,
+      1029
+     ],
+     [
+      0,
+      102
+     ]
+    ],
+    "per_class": {
+     "normal": {
+      "precision": 1.0,
+      "recall": 0.006756756756756757,
+      "f1-score": 0.013422818791946308,
+      "support": 1036.0
+     },
+     "abnormal": {
+      "precision": 0.09018567639257294,
+      "recall": 1.0,
+      "f1-score": 0.1654501216545012,
+      "support": 102.0
+     },
+     "accuracy": 0.09578207381370826,
+     "macro avg": {
+      "precision": 0.5450928381962865,
+      "recall": 0.5033783783783784,
+      "f1-score": 0.08943647022322376,
+      "support": 1138.0
+     },
+     "weighted avg": {
+      "precision": 0.9184524947205998,
+      "recall": 0.09578207381370826,
+      "f1-score": 0.027049167554670912,
+      "support": 1138.0
+     }
+    },
+    "pr_auc": 0.25242329746172876
+   },
+   "test_-6_dB": {
+    "n": 1138,
+    "auc": 0.63170944053297,
+    "ci90": [
+     0.5826901357303804,
+     0.6825982426401536
+    ],
+    "ci_unit": "clips within one group",
+    "confusion": [
+     [
+      0,
+      1036
+     ],
+     [
+      0,
+      102
+     ]
+    ],
+    "per_class": {
+     "normal": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1036.0
+     },
+     "abnormal": {
+      "precision": 0.08963093145869948,
+      "recall": 1.0,
+      "f1-score": 0.16451612903225807,
+      "support": 102.0
+     },
+     "accuracy": 0.08963093145869948,
+     "macro avg": {
+      "precision": 0.04481546572934974,
+      "recall": 0.5,
+      "f1-score": 0.08225806451612903,
+      "support": 1138.0
+     },
+     "weighted avg": {
+      "precision": 0.008033703874154082,
+      "recall": 0.08963093145869948,
+      "f1-score": 0.014745733885140881,
+      "support": 1138.0
+     }
+    },
+    "pr_auc": 0.14826465942975942
+   }
+  },
+  "valve": {
+   "threshold": 97.00495910644531,
+   "val": {
+    "n": 1120,
+    "auc": 0.27313333333333334,
+    "ci90": [
+     0.22785323013672348,
+     0.3180112784795747
+    ],
+    "ci_unit": "clips within one group",
+    "confusion": [
+     [
+      0,
+      1000
+     ],
+     [
+      0,
+      120
+     ]
+    ],
+    "per_class": {
+     "normal": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1000.0
+     },
+     "abnormal": {
+      "precision": 0.10714285714285714,
+      "recall": 1.0,
+      "f1-score": 0.1935483870967742,
+      "support": 120.0
+     },
+     "accuracy": 0.10714285714285714,
+     "macro avg": {
+      "precision": 0.05357142857142857,
+      "recall": 0.5,
+      "f1-score": 0.0967741935483871,
+      "support": 1120.0
+     },
+     "weighted avg": {
+      "precision": 0.011479591836734693,
+      "recall": 0.10714285714285714,
+      "f1-score": 0.020737327188940093,
+      "support": 1120.0
+     }
+    },
+    "pr_auc": 0.07226587311426524
+   },
+   "test": {
+    "n": 1112,
+    "auc": 0.3997479838709677,
+    "ci90": [
+     0.3509897814641289,
+     0.44983536441796346
+    ],
+    "ci_unit": "clips within one group",
+    "confusion": [
+     [
+      2,
+      990
+     ],
+     [
+      0,
+      120
+     ]
+    ],
+    "per_class": {
+     "normal": {
+      "precision": 1.0,
+      "recall": 0.0020161290322580645,
+      "f1-score": 0.004024144869215292,
+      "support": 992.0
+     },
+     "abnormal": {
+      "precision": 0.10810810810810811,
+      "recall": 1.0,
+      "f1-score": 0.1951219512195122,
+      "support": 120.0
+     },
+     "accuracy": 0.10971223021582734,
+     "macro avg": {
+      "precision": 0.5540540540540541,
+      "recall": 0.501008064516129,
+      "f1-score": 0.09957304804436375,
+      "support": 1112.0
+     },
+     "weighted avg": {
+      "precision": 0.9037526735368463,
+      "recall": 0.10971223021582734,
+      "f1-score": 0.02464621030270057,
+      "support": 1112.0
+     }
+    },
+    "pr_auc": 0.0875985160478023
+   },
+   "test_-6_dB": {
+    "n": 1112,
+    "auc": 0.35122647849462363,
+    "ci90": [
+     0.3081144652121275,
+     0.39362652300456175
+    ],
+    "ci_unit": "clips within one group",
+    "confusion": [
+     [
+      0,
+      992
+     ],
+     [
+      0,
+      120
+     ]
+    ],
+    "per_class": {
+     "normal": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 992.0
+     },
+     "abnormal": {
+      "precision": 0.1079136690647482,
+      "recall": 1.0,
+      "f1-score": 0.19480519480519481,
+      "support": 120.0
+     },
+     "accuracy": 0.1079136690647482,
+     "macro avg": {
+      "precision": 0.0539568345323741,
+      "recall": 0.5,
+      "f1-score": 0.09740259740259741,
+      "support": 1112.0
+     },
+     "weighted avg": {
+      "precision": 0.011645359971015993,
+      "recall": 0.1079136690647482,
+      "f1-score": 0.0210221433243016,
+      "support": 1112.0
+     }
+    },
+    "pr_auc": 0.08201550896363488
+   }
+  }
+ }
+}

@@ -107,7 +107,33 @@ Real plants rarely have a library of recorded failures. So besides the supervise
 clip by its distance from the cloud of *normal* sounds of other machines of the same type, the setting of the DCASE
 2020 anomaly-detection challenge [7]. No fault label is used in training.
 
-**[pending]** AUC, pAUC and the confusion matrix at the validation threshold, at 6 dB and -6 dB of factory noise.
+Trained on machines 00 and 02, validated on 04, tested on 06 (ROC AUC; 0.5 is a coin flip):
+
+| Method | Pump, 6 dB | Pump, -6 dB | Valve, 6 dB | Valve, -6 dB |
+|---|---|---|---|---|
+| MFCC, supervised | 0.59 | 0.51 | **0.69** | 0.55 |
+| Frozen AST, supervised | 0.73 | 0.66 | 0.49 | 0.43 |
+| MFCC, normal sounds only | 0.73 | 0.63 | 0.40 | 0.35 |
+| **Frozen AST, normal sounds only** | **0.92** | **0.72** | 0.67 | **0.64** |
+
+On pumps, the detector that never saw a fault beats the classifier trained on hundreds of them (0.92 vs 0.73).
+The supervised model learns what *these* machines' faults sound like, and a new machine fails differently; the
+anomaly detector only learns what normal sounds like, which transfers better. Louder factory noise (-6 dB) costs
+every method.
+
+Valves are a warning. Nothing does well, and the frozen AST classifier is at chance. Worse, validation does not
+predict test: the best AST layer scored 0.96 on the validation valve and 0.61 on the test valve, and the MFCC anomaly
+detector scored **0.12** on the validation pump (it ranked faults as *more* normal than normal) and 0.73 on the test
+pump. With one machine per split, "validation" is one machine, and choosing anything on it is choosing on an
+anecdote. The intervals here can only resample clips within that one machine, so they understate the real
+uncertainty, which is machine to machine.
+
+The alarm threshold does not transfer either. Set on the validation machine, it flags almost every clip on the
+test machine for most methods (the MFCC classifier flags all 1,036 normal pump clips). The best detector, AST on
+normal sounds for pumps, flags 41 of 1,138 clips and catches 24 of 102 faults. A deployed detector would need each
+machine's own threshold, set from a few days of its normal running, which is how the DCASE challenge scores it [7].
+
+![Pump anomaly detection, frozen AST](https://raw.githubusercontent.com/godot107/ast-specialists/master/reports/figures/mimii_pump_ast_anomaly.png)
 
 ## Finding 6: where fine-tuning pays
 

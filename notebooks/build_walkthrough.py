@@ -138,17 +138,16 @@ for p in sorted(config.RESULTS.glob("*.json")):
                 recs.append({"domain": r["domain"], "slice": sl, "split": split, "method": LABEL.get(r["method"], r["method"]),
                              "metric": r["metric"], "score": v[r["metric"]], "lo": v["ci90"][0], "hi": v["ci90"][1]})
 res = pd.DataFrame(recs)
-doms = list(dict.fromkeys(res.domain))
+doms = [d for d in dict.fromkeys(res.domain) if d != "mimii"]      # machines: section 7, per machine type
 fig, axes = plt.subplots(1, len(doms), figsize=(3.6 * len(doms), 3.2), sharey=True)
 for ax, d in zip(np.atleast_1d(axes), doms):
-    g = res[(res.domain == d) & (res.slice == "all")] if (res[res.domain == d].slice == "all").any() else res[res.domain == d]
-    g = g.drop_duplicates("method")
+    g = res[(res.domain == d) & (res.slice == "all")]
     y = np.arange(len(g))
     ax.errorbar(g.score, y, xerr=[g.score - g.lo, g.hi - g.score], fmt="o", color="#2a6fbb", capsize=3)
     ax.set_yticks(y, g.method); ax.set_title(f"{d}  ({g.metric.iloc[0]})", fontsize=10)
     ax.grid(axis="x", alpha=0.3)
 plt.tight_layout()
-res.round(3)"""),
+res[res.domain != "mimii"].round(3)"""),
     md("""**Reading it:** on everyday sounds the frozen model is already near the published fine-tuned score (93% vs
 95.6% in the AST paper), so specialising buys little there. On lungs it lifts the ICBHI score from 0.40 to 0.56.
 On birds it triples the field score of the classic baseline, but the field score itself stays low."""),
@@ -198,9 +197,23 @@ for p in sorted(config.RESULTS.glob("mimii_*.json")):
     for sl, b in r["slices"].items():
         for split, v in b.items():
             if split.startswith("test"):
-                rows.append({"method": r.get("method"), "machine": sl, "test": split,
-                             r["metric"]: round(v[r["metric"]], 3), "ci90": [round(x, 3) for x in v["ci90"]]})
-pd.DataFrame(rows) if rows else print("MIMII not processed yet: run `python -m astspec prepare mimii` then `cpu mimii`.")"""),
+                rows.append({"method": LABEL.get(r["method"], r["method"].replace("_anomaly", ", normal only")
+                                                 .replace("mfcc", "MFCC").replace("ast_layer", "Frozen AST, best layer")
+                                                 .replace("ast", "Frozen AST")),
+                             "machine": sl, "noise": "-6 dB" if "-6" in split else "6 dB", "auc": v["auc"]})
+if rows:
+    t = pd.DataFrame(rows).pivot_table(index="method", columns=["machine", "noise"], values="auc").round(2)
+    display(t.sort_values(("pump", "6 dB"), ascending=False))
+else:
+    print("MIMII not processed yet: run `python -m astspec prepare mimii` then `cpu mimii`.")"""),
+    md("""On pumps, the detector trained on **normal sounds only** does best on the unseen machine (AUC 0.92): it learns
+what normal sounds like, which transfers, while the supervised classifier learns what *these* machines' faults
+sound like. Valves transfer poorly for every method.
+
+A caution on all of these numbers: each split holds a single machine, so validation is one machine and test is
+another. Validation did not predict test (the valve layer probe scored 0.96 on validation and 0.61 on test), and the
+intervals (see `ci_unit` in the result files) can only resample clips within one machine, so they understate the
+machine-to-machine uncertainty."""),
     md("""## 8. What is still pending
 
 - **Fine-tuning** every domain on the GPU (full, last blocks, LoRA), 3 seeds each, and the gain over the frozen
