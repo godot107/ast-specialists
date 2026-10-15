@@ -92,9 +92,9 @@ def plot(out):
     fig, ax = plt.subplots(figsize=(5.5, 3.6))
     x = np.arange(len(out["ks"]))
     for key, rows in out["curves"].items():
-        m = [r["mean"] for r in rows]
-        ax.plot(x, m, marker="o", label=key)
-        ax.fill_between(x, [r["p10"] for r in rows], [r["p90"] for r in rows], alpha=0.2)
+        xs = [out["ks"].index(r["k"]) for r in rows]                 # skipped ks leave gaps
+        ax.plot(xs, [r["mean"] for r in rows], marker="o", label=key)
+        ax.fill_between(xs, [r["p10"] for r in rows], [r["p90"] for r in rows], alpha=0.2)
     ax.set_xticks(x, out["ks"])
     ax.set_xlabel("labelled training groups per class")
     ax.set_ylabel(f"test {out['metric']}")

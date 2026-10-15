@@ -43,7 +43,10 @@ def fit(x: np.ndarray, n: int, mode="pad") -> np.ndarray:
 def save(domain: str, audio: list[np.ndarray], index: pd.DataFrame):
     d = config.CLIPS / domain
     d.mkdir(parents=True, exist_ok=True)
-    np.save(d / "audio.npy", np.stack(audio).astype(np.float16), allow_pickle=False)
+    out = np.empty((len(audio), len(audio[0])), np.float16)    # fill in place: np.stack would copy everything
+    for i, x in enumerate(audio):
+        out[i] = x
+    np.save(d / "audio.npy", out, allow_pickle=False)
     index.to_csv(d / "index.csv", index=False)
     print(f"{domain}: {len(index)} clips")
     print(index.groupby("split").size().to_string())
@@ -90,7 +93,7 @@ def mimii(snrs=config.MIMII_SNRS):
                     if snr != "6_dB" and split != "test":
                         continue
                     x, sr = sf.read(io.BytesIO(z.read(m)))
-                    audio.append(fit(to_16k_mono(x, sr), n))
+                    audio.append(fit(to_16k_mono(x, sr), n).astype(np.float16))   # ~10k 10 s clips: 13 GB as float64
                     rows.append({"file": m, "snr": snr, "machine": machine, "group": f"{machine}/{mid}",
                                  "split": split, "label": int(cond == "abnormal")})
     save("mimii", audio, pd.DataFrame(rows))
