@@ -61,6 +61,14 @@ def test_bootstrap_resamples_groups():
     assert lo == hi == 1.0
 
 
+def test_bootstrap_single_group_resamples_clips():
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, 200)
+    s = np.c_[1 - y, y] * 0.6 + rng.random((200, 2)) * 0.4      # imperfect scores: AUC varies by resample
+    lo, hi = metrics.bootstrap("mimii", y, s, groups=np.zeros(200))
+    assert lo < hi
+
+
 def test_multihot():
     y = prepare.multihot(pd.Series(["0;2", "", np.nan, "1"]), 3)
     assert y.tolist() == [[1, 0, 1], [0, 0, 0], [0, 0, 0], [0, 1, 0]]

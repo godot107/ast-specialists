@@ -72,7 +72,8 @@ def report(domain, y, s, groups, thr, names):
     pred = decide(domain, s, thr)
     task = config.DOMAINS[domain]["task"]
     out = {"n": int(len(y)), config.DOMAINS[domain]["metric"]: metrics.score(domain, y, s),
-           "ci90": metrics.bootstrap(domain, y, s, groups)}
+           "ci90": metrics.bootstrap(domain, y, s, groups),
+           "ci_unit": "groups" if pd.Series(groups).nunique() > 1 else "clips within one group"}
     if task == "multilabel":
         out["confusion_per_class"] = {n: confusion_matrix(y[:, k], pred[:, k], labels=[0, 1]).tolist()
                                       for k, n in enumerate(names)}

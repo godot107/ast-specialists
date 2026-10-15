@@ -49,8 +49,12 @@ def score(domain, y, scores):
 
 
 def bootstrap(domain, y, scores, groups, n=1000, seed=config.SEED):
-    """90% interval, resampling groups with replacement."""
+    """90% interval, resampling groups with replacement. With a single group (MIMII: one machine per split)
+    there is nothing to resample between, so clips are resampled instead: that interval is noise within the
+    one machine, not the spread across machines (see ci_unit)."""
     y, s, g = np.asarray(y), np.asarray(scores), np.asarray(groups).astype(str)     # a few recordists are blank
+    if len(np.unique(g)) < 2:
+        g = np.arange(len(y)).astype(str)
     ids, inv = np.unique(g, return_inverse=True)
     members = [np.flatnonzero(inv == i) for i in range(len(ids))]
     rng = np.random.default_rng(seed)
